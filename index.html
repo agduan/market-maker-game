@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Market Making Game</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <!-- PnL Leaderboard Sidebar -->
+        <aside class="leaderboard">
+            <h2>Leaderboard</h2>
+            <div id="leaderboard-list"></div>
+        </aside>
+
+        <!-- Main Game Area -->
+        <main class="game-area">
+            <!-- Lobby State -->
+            <div id="lobby-state" class="game-state active">
+                <h1>Market Making Game</h1>
+                <div class="join-section">
+                    <input type="text" id="player-name-input" placeholder="Enter your name" maxlength="20">
+                    <button id="join-btn">Join Game</button>
+                </div>
+                <div id="lobby-content" class="hidden">
+                    <div class="players-list">
+                        <h3>Players</h3>
+                        <ul id="players-list"></ul>
+                    </div>
+                    <div class="question-section">
+                        <h3>Question</h3>
+                        <div class="question-input-group">
+                            <input type="text" id="question-input" placeholder="Enter a question (e.g., 'What will the restaurant bill be?')">
+                            <button id="generate-question-btn">Generate Question</button>
+                        </div>
+                        <div id="current-question-display"></div>
+                    </div>
+                    <button id="start-game-btn" class="primary-btn">Start Game</button>
+                </div>
+            </div>
+
+            <!-- Range Narrowing State -->
+            <div id="narrowing-state" class="game-state hidden">
+                <h2 id="narrowing-question"></h2>
+                <div class="narrowing-display">
+                    <div class="current-range">
+                        <div class="range-value">$<span id="current-range-value">-</span></div>
+                        <div class="range-player">Offered by: <span id="range-player-name">-</span></div>
+                    </div>
+                    <div class="turn-indicator">
+                        <p id="current-turn">Waiting for players...</p>
+                    </div>
+                    <div class="narrowing-controls">
+                        <input type="number" id="range-input" placeholder="Enter narrower range" min="0" step="0.01">
+                        <div class="button-group">
+                            <button id="offer-range-btn">Offer Range</button>
+                            <button id="pass-btn">Pass</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Market Making State -->
+            <div id="making-state" class="game-state hidden">
+                <h2 id="making-question"></h2>
+                <div class="market-maker-display">
+                    <div class="market-maker-badge">
+                        <p id="market-maker-name-display">You are the Market Maker!</p>
+                        <p>Set your bid-ask spread:</p>
+                    </div>
+                    <div class="bid-ask-inputs">
+                        <div class="input-group">
+                            <label for="bid-input">Bid (Low)</label>
+                            <input type="number" id="bid-input" placeholder="130" step="0.01">
+                        </div>
+                        <div class="spread-indicator">
+                            <span id="spread-value">Spread: $0</span>
+                        </div>
+                        <div class="input-group">
+                            <label for="ask-input">Ask (High)</label>
+                            <input type="number" id="ask-input" placeholder="170" step="0.01">
+                        </div>
+                    </div>
+                    <div class="range-constraint">
+                        <p>Your range width was: $<span id="constraint-range"></span></p>
+                        <p class="hint">Bid-ask spread must match this range</p>
+                    </div>
+                    <button id="set-spread-btn" class="primary-btn">Set Spread</button>
+                </div>
+            </div>
+
+            <!-- Betting State -->
+            <div id="betting-state" class="game-state hidden">
+                <h2 id="betting-question"></h2>
+                <div class="betting-display">
+                    <div class="spread-display">
+                        <div class="spread-values">
+                            <div class="spread-item bid">
+                                <span class="label">BID</span>
+                                <span class="value">$<span id="display-bid">-</span></span>
+                            </div>
+                            <div class="spread-item ask">
+                                <span class="label">ASK</span>
+                                <span class="value">$<span id="display-ask">-</span></span>
+                            </div>
+                        </div>
+                        <p class="market-maker-label">Market Maker: <span id="betting-market-maker-name">-</span></p>
+                    </div>
+                    <div id="betting-controls" class="betting-controls">
+                        <button id="bet-over-btn" class="bet-btn over">BET OVER ↑</button>
+                        <button id="bet-under-btn" class="bet-btn under">BET UNDER ↓</button>
+                    </div>
+                    <div class="bets-list">
+                        <h3>Bets Placed</h3>
+                        <ul id="bets-list"></ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Resolution State -->
+            <div id="resolution-state" class="game-state hidden">
+                <h2 id="resolution-question"></h2>
+                <div class="resolution-display">
+                    <div class="answer-input-section">
+                        <label for="answer-input">Enter the actual answer:</label>
+                        <input type="number" id="answer-input" placeholder="Enter number" step="0.01">
+                        <button id="submit-answer-btn" class="primary-btn">Submit Answer</button>
+                    </div>
+                    <div id="results-section" class="hidden">
+                        <h3>Round Results</h3>
+                        <div class="spread-display-small">
+                            <p>Market: BID $<span id="result-bid">-</span> | ASK $<span id="result-ask">-</span></p>
+                            <p>Actual Answer: $<span id="actual-answer-display">-</span></p>
+                        </div>
+                        <table class="results-table">
+                            <thead>
+                                <tr>
+                                    <th>Player</th>
+                                    <th>Position</th>
+                                    <th>Price</th>
+                                    <th>PnL (Round)</th>
+                                    <th>Total PnL</th>
+                                </tr>
+                            </thead>
+                            <tbody id="results-tbody"></tbody>
+                        </table>
+                        <button id="play-again-btn" class="primary-btn">Play Again</button>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+    
+    <!-- Game Scripts -->
+    <script src="firebase-config.js"></script>
+    <script src="game.js"></script>
+</body>
+</html>
+

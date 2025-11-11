@@ -1,0 +1,41 @@
+{
+  "rules": {
+    "games": {
+      "$gameId": {
+        ".read": true,
+        ".write": true,
+        "players": {
+          "$playerId": {
+            ".validate": "newData.hasChildren(['name', 'totalPnL', 'connected']) && newData.child('name').isString() && newData.child('name').val().length > 0 && newData.child('name').val().length <= 20 && newData.child('totalPnL').isNumber() && newData.child('connected').isBoolean()"
+          }
+        },
+        "currentRound": {
+          "bets": {
+            "$playerId": {
+              ".validate": "newData.isString() && (newData.val() === 'over' || newData.val() === 'under')"
+            }
+          },
+          "answer": {
+            ".validate": "newData.isNumber()"
+          },
+          "bid": {
+            ".validate": "newData.isNumber() && newData.val() > 0"
+          },
+          "ask": {
+            ".validate": "newData.isNumber() && newData.val() > 0"
+          },
+          "narrowestRange": {
+            ".validate": "newData.isNumber() && newData.val() > 0"
+          }
+        },
+        "question": {
+          ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 500"
+        },
+        "state": {
+          ".validate": "newData.isString() && (newData.val() === 'lobby' || newData.val() === 'narrowing' || newData.val() === 'making' || newData.val() === 'betting' || newData.val() === 'resolution')"
+        }
+      }
+    }
+  }
+}
+

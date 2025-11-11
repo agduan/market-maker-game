@@ -1,0 +1,29 @@
+# Dependencies
+node_modules/
+
+# IDE and Editor files
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Logs
+*.log
+npm-debug.log*
+
+# Environment files (if you add any later)
+.env
+.env.local
+
+# Build artifacts (if you add any build tools later)
+dist/
+build/
+*.min.js
+*.min.css
+
